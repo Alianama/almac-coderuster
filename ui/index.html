@@ -20,6 +20,7 @@
       <button data-pane="search" role="tab" title="Search (⇧⌘F)" aria-label="Search"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button>
       <button data-pane="git" role="tab" title="Source Control (⌃⇧G)" aria-label="Source Control"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7.5"/></svg><span id="git-badge" class="act-badge" hidden></span></button>
       <button data-pane="iac" role="tab" title="Cloud &amp; IaC" aria-label="Cloud and Infrastructure as Code"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.6 4.5 4.5 0 0 0 7 18.5z"/></svg></button>
+      <button data-pane="agent" role="tab" title="Claude Code Activity" aria-label="Claude Code Activity"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg><span id="agent-badge" class="act-badge" hidden></span></button>
     </nav>
 
     <nav id="side" aria-label="Sidebar">
@@ -79,6 +80,20 @@
         <div class="pane-title">Cloud &amp; IaC</div>
         <div id="iac-body"></div>
       </section>
+
+      <section id="agent" class="pane" hidden>
+        <div class="pane-head">
+          <span class="pane-title-inline">Claude Code</span>
+          <button id="agent-follow" class="icon" title="Follow: open each change as it happens" aria-label="Follow changes" aria-pressed="true">◎</button>
+          <button id="agent-more" class="icon" title="More Actions…" aria-label="More Actions" aria-haspopup="menu">⋯</button>
+        </div>
+        <div id="agent-connect" hidden>
+          <p class="muted">Connect Claude Code to see what it reads, edits and runs in this folder, live.</p>
+          <button id="agent-connect-btn" class="btn">Connect Claude Code</button>
+        </div>
+        <div id="agent-files"></div>
+        <div id="agent-log" role="log" aria-live="polite"></div>
+      </section>
     </nav>
 
     <section id="work">
@@ -118,7 +133,7 @@
   </div>
 
   <footer id="status">
-    <button id="st-branch" class="status-btn" title="Checkout Branch…" hidden></button><button id="st-problems" class="status-btn" title="Problems (⌘⇧M)">⊗ 0  ⚠ 0</button><span id="st-msg"></span><span id="st-lsp"></span><span id="st-pos"></span><span id="st-lang"></span>
+    <button id="st-branch" class="status-btn" title="Checkout Branch…" hidden></button><button id="st-problems" class="status-btn" title="Problems (⌘⇧M)">⊗ 0  ⚠ 0</button><button id="st-agent" class="status-btn" title="Claude Code" hidden></button><span id="st-msg"></span><span id="st-lsp"></span><span id="st-pos"></span><span id="st-lang"></span>
     <button id="theme-btn" class="status-btn" aria-haspopup="menu" title="Color Theme"></button>
   </footer>
   <div id="theme-menu" role="menu" hidden></div>
@@ -145,6 +160,7 @@
   <script src="js/docs.js"></script>
   <script src="js/git.js"></script>
   <script src="js/iac.js"></script>
+  <script src="js/agent.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

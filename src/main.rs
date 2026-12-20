@@ -1,6 +1,7 @@
 // Almac Coderuster: windows of a system WebView (WKWebView) running Monaco (ui/), Rust for files, search, terminals and language servers.
 // UI <-> Rust messages work like Almac Browruster: ask(type, arg) -> __reply(id, ok, value); Rust -> UI: __emit(channel, payload).
 // Each window owns its terminals and language servers; the folders of the open windows are saved as the session and reopened at launch.
+mod agent;
 mod files;
 mod git;
 mod lsp;
@@ -28,6 +29,7 @@ pub enum Ev {
     Reply(Wid, u64, Result<Value, String>),
     Emit(Wid, &'static str, Value),
     Menu(String),
+    Agent(Value), // a hook event from Claude Code (agent.rs)
 }
 pub type Proxy = EventLoopProxy<Ev>;
 
@@ -57,12 +59,17 @@ struct App {
 }
 
 fn main() {
+    // started by Claude Code as a hook: pass the event on and exit, before anything slow
+    if std::env::args().any(|a| a == agent::FLAG) {
+        agent::hook_main();
+    }
     use_login_path();
     let event_loop = EventLoopBuilder::<Ev>::with_user_event().build();
     let proxy = event_loop.create_proxy();
     let menu = build_menu();
     #[cfg(target_os = "macos")]
     menu.init_for_nsapp();
+    agent::listen(proxy.clone());
     let p = proxy.clone();
     muda::MenuEvent::set_event_handler(Some(std::sync::Arc::new(move |e: muda::MenuEvent| { let _ = p.send_event(Ev::Menu(e.id.0)); })));
 
@@ -80,6 +87,13 @@ fn main() {
             Event::UserEvent(Ev::Reply(w, id, r)) => app.reply(w, id, r),
             Event::UserEvent(Ev::Emit(w, ch, v)) => app.emit(w, ch, &v),
             Event::UserEvent(Ev::Menu(id)) => app.menu(&id),
+            // to the windows with that project open (Claude's folder, or the file it touches)
+            Event::UserEvent(Ev::Agent(v)) => {
+                let inside = |f: &str| [&v["cwd"], &v["file"]].iter().any(|p| p.as_str().is_some_and(|p| agent::under(p, f)));
+                for (&w, _) in app.wins.iter().filter(|(_, win)| win.folder.as_deref().is_some_and(inside)) {
+                    app.emit(w, "agent", &v);
+                }
+            }
             Event::WindowEvent { window_id, event, .. } => {
                 let Some(&w) = app.by_tao.get(&window_id) else { return };
                 match event {
@@ -257,6 +271,8 @@ impl App {
                 return None;
             }
             "writeBase64" => files::write_base64(Path::new(&s("path")), &s("data")),
+            "agentStatus" => Ok(json!(agent::connected())),
+            "agentConnect" => agent::connect(a["on"] == true, &store::data_dir().join("backups")),
             "backup" => files::backup(Path::new(&s("path")), &store::data_dir().join("backups")),
             "clipCopy" => files::clip_copy(&a["paths"].as_array().map(|v| v.iter().filter_map(|x| x.as_str().map(String::from)).collect::<Vec<_>>()).unwrap_or_default()),
             "clipPaste" => {

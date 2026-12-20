@@ -23,6 +23,7 @@ VS Code's editor, a real terminal, git, Terraform & cloud tools, and Excel / Wor
 
 - **Native and light.** A Rust app on the system WebKit (via [wry](https://github.com/tauri-apps/wry)): no bundled Chromium, no Node runtime.
 - **The editor you know.** [Monaco](https://github.com/microsoft/monaco-editor), the editor inside VS Code, with real language servers for completion, diagnostics and go to definition.
+- **Watch your AI agent.** See what Claude Code reads, edits and runs, with a live diff of every change.
 - **Built for infrastructure work.** Terraform, AWS, Google Cloud, Azure and Kubernetes one click away, with your own login shell in the terminal.
 - **Opens the files around the code.** Budgets in Excel, proposals in Word and architecture diagrams in draw.io open and save inside the editor, offline.
 - **Looks like nothing else.** Pixel-art skins from [Almac Browruster](https://github.com/Alianama/almac-browruster), or the original VS Code themes if you prefer.
@@ -57,6 +58,11 @@ Changed and staged files, stage / unstage / discard, side-by-side diffs, commit 
 One click for the everyday commands: **Terraform** (init, validate, fmt, plan, apply, output, state, workspaces; in the folder of the open `.tf` file), **AWS**, **Google Cloud**, **Azure** and **Kubernetes**. They run in the terminal, so `terraform apply` still asks for "yes", and they are all in the Command Palette too.
 
 <img src="docs/screenshots/iac.png" alt="Cloud and IaC panel with terraform plan in the terminal, Synthwave theme">
+
+### Watch Claude Code work
+Run `claude` in a terminal in the open folder and the **Claude Code** view (✳ in the activity bar) shows, live, every prompt, file read, edit and command. Each edit opens as a diff (Follow mode), open tabs reload, and **Changed files** diffs everything Claude touched since it started. Connect once from that view: it adds Coderuster's hooks to `~/.claude/settings.json` next to your own (a copy of the old file is kept), and Disconnect takes them out again.
+
+<img src="docs/screenshots/agent.png" alt="Claude Code activity: prompt, reads, edits and a live diff, Midnight theme">
 
 ### Terminal
 Several terminals listed on the right like VS Code, split side by side (⌘\), maximize the panel, or pop a terminal into its own window. Each one is your login shell, so `terraform`, `aws`, `gcloud` and `kubectl` work exactly as in Terminal.app.

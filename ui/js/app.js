@@ -81,7 +81,10 @@ function show(t, focus = true) {
   $('#viewer').hidden = !viewing
   if (t?.model) editor.setModel(t.model)
   if (viewing) renderViewer(t, $('#viewer'))
-  else if (t && focus) editor.focus()
+  else {
+    disposeDiff() // a hidden diff editor left alive fails on the next diff
+    if (t && focus) editor.focus()
+  }
   $('#st-lang').textContent = t?.model ? t.model.getLanguageId() : t ? t.kind : ''
   markActive()
   renderTabs()
@@ -96,7 +99,7 @@ function renderTabs() {
     el.title = t.path
     el.innerHTML = '<span class="name"></span><button class="close" aria-label="Close tab">×</button>'
     el.prepend(iconImg(baseName(t.path)))
-    el.querySelector('.name').textContent = baseName(t.path) + (t.preview ? ' (preview)' : t.kind === 'diff' ? (t.staged ? ' (Index)' : ' (Working Tree)') : '')
+    el.querySelector('.name').textContent = baseName(t.path) + (t.preview ? ' (preview)' : t.kind === 'diff' ? (t.agent ? ' (Claude)' : t.staged ? ' (Index)' : ' (Working Tree)') : '')
     el.onmousedown = e => { if (e.button === 1) closeTab(t) }
     el.onclick = e => e.target.closest('.close') ? closeTab(t) : show(t)
     return el
@@ -239,6 +242,7 @@ function showPane(name) {
   if (name === 'search') { $('#q').focus(); $('#q').select() }
   if (name === 'git') { loadGit(); $('#git-msg').focus() }
   if (name === 'iac') renderIac()
+  if (name === 'agent') loadAgent()
   fitAll()
 }
 
@@ -249,7 +253,7 @@ const runEditorAction = id => { editor?.focus(); editor?.getAction(id)?.run() }
 const actions = {
   open: () => openFolder(), save: () => save(), saveAll, close: () => closeTab(), closeWindow: () => requestClose(false),
   newWindow: () => ask('newWindow', {}), recent: () => openPalette('recent'), quickOpen: () => openPalette('files'), palette: () => openPalette('commands'),
-  files: () => showPane('files'), search: () => showPane('search'), git: () => showPane('git'), iac: () => showPane('iac'),
+  files: () => showPane('files'), search: () => showPane('search'), git: () => showPane('git'), iac: () => showPane('iac'), agent: () => showPane('agent'),
   replace: () => { actions.search(); toggleReplace(true) }, sidebar: toggleSidebar,
   problems: () => showPanel('problems'), terminal: () => toggleTerminal(), newTerminal: () => newTerminal(), split: () => splitTerminal(),
   maxPanel: () => { showPanel(panelView()); maximizePanel() }, termWindow: () => ask('newWindow', { terminal: true, cwd: root || '' }),
@@ -272,7 +276,7 @@ const COMMANDS = [
   ['Developer: Reload Language Servers', '', () => root && lsp.reset(root, textModels())],
   ['View: Show Source Control', '⌃⇧G', actions.git], ['View: Show Cloud & IaC', '', actions.iac],
   ['File: Copy (to Finder, WhatsApp…)', '⌘C', () => copyEntry()], ['File: Paste Files from Clipboard', '⌘V', () => pasteEntry()],
-  ...GIT_COMMANDS, ...IAC_COMMANDS,
+  ...GIT_COMMANDS, ...IAC_COMMANDS, ...AGENT_COMMANDS,
 ]
 const keys = {
   'meta+o': 'open', 'meta+s': 'save', 'meta+alt+s': 'saveAll', 'meta+w': 'close', 'meta+shift+w': 'closeWindow', 'meta+shift+n': 'newWindow',
