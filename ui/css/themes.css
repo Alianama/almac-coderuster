@@ -1,0 +1,30 @@
+/* Theme colors. Almac skins come from Almac Browser; VS Code themes copy VS Code's default colors and use the flat look (.flat).
+   Every color is #rrggbb: the editor theme (js/themes.js) is built from these values. */
+[data-theme="classic"] { --bg: #7eebd3; --panel: #fffdf3; --field: #ffffff; --text: #111111; --muted: #4b5563; --border: #111111; --shadow: #111111; --line: #e6e1c8; --active: #f6ec9f; --accent: #41a6f6; }
+[data-theme="pastel"] { --bg: #ffd9ec; --panel: #fff7fb; --field: #ffffff; --text: #3b2a4a; --muted: #7a6488; --border: #5b4370; --shadow: #5b4370; --line: #f0dcea; --active: #e9d5ff; --accent: #b07cff; }
+[data-theme="midnight"] { --bg: #0b1026; --panel: #141b3a; --field: #070b1a; --text: #e6ebff; --muted: #8f9bd0; --border: #000000; --shadow: #000000; --line: #222b55; --active: #24306a; --accent: #41a6f6; }
+[data-theme="horror"] { --bg: #0d0505; --panel: #1c0b0b; --field: #0a0000; --text: #f2dede; --muted: #b07b7b; --border: #000000; --shadow: #6b0000; --line: #331414; --active: #4a0f0f; --accent: #ff4d4d; }
+[data-theme="gaming"] { --bg: #090014; --panel: #140830; --field: #05000f; --text: #f0f6ff; --muted: #a58fd8; --border: #00e5ff; --shadow: #ff00c8; --line: #24124a; --active: #0a3a52; --accent: #00e5ff; }
+[data-theme="gameboy"] { --bg: #8bac0f; --panel: #9bbc0f; --field: #c4d66e; --text: #0f380f; --muted: #306230; --border: #0f380f; --shadow: #0f380f; --line: #8aa90e; --active: #c8dc5c; --accent: #306230; }
+[data-theme="terminal"] { --bg: #020a02; --panel: #041406; --field: #000800; --text: #7dff9a; --muted: #3fae5a; --border: #1f7a35; --shadow: #000000; --line: #0b2a10; --active: #0d3315; --accent: #33ff66; --font-ui: ui-monospace, Menlo, monospace; }
+[data-theme="synthwave"] { --bg: #1a0b2e; --panel: #261040; --field: #0c0418; --text: #fff0fb; --muted: #c79bd8; --border: #000000; --shadow: #ff2a6d; --line: #3a1a5c; --active: #4a1f63; --accent: #ff71ce; }
+[data-theme="dark-modern"] { --bg: #181818; --panel: #1f1f1f; --field: #313131; --text: #cccccc; --muted: #9d9d9d; --border: #2b2b2b; --shadow: #000000; --line: #2b2b2b; --active: #2a2d2e; --accent: #0078d4; }
+[data-theme="light-modern"] { --bg: #f8f8f8; --panel: #ffffff; --field: #ffffff; --text: #3b3b3b; --muted: #767676; --border: #e5e5e5; --shadow: #e5e5e5; --line: #ebebeb; --active: #e8e8e8; --accent: #005fb8; }
+[data-theme="dark-plus"] { --bg: #252526; --panel: #1e1e1e; --field: #3c3c3c; --text: #d4d4d4; --muted: #858585; --border: #3c3c3c; --shadow: #000000; --line: #303031; --active: #37373d; --accent: #007acc; }
+[data-theme="light-plus"] { --bg: #f3f3f3; --panel: #ffffff; --field: #ffffff; --text: #333333; --muted: #6f6f6f; --border: #e5e5e5; --shadow: #e5e5e5; --line: #eeeeee; --active: #e4e6f1; --accent: #007acc; }
+[data-theme="hc-black"] { --bg: #000000; --panel: #000000; --field: #000000; --text: #ffffff; --muted: #ffffff; --border: #6fc3df; --shadow: #000000; --line: #6fc3df; --active: #0f4a85; --accent: #f38518; }
+[data-theme="gameboy"], [data-theme="pastel"] { --yellow: var(--active); }
+
+/* the VS Code look: thin lines, no pixel shadows or rounded panels, system font for headings */
+.flat { --bw: 1px; --lift: 0px; --radius: 0px; --gap: 0px; --font-pixel: var(--font-ui); }
+.flat .brand, .flat #folder-name, .flat .panel-head, .flat .btn { letter-spacing: 0; text-transform: uppercase; font-weight: 600; }
+.flat .btn { background: var(--accent); color: #fff; border-color: var(--accent); border-radius: 2px; }
+
+/* skin effects from Almac Browser: scanlines and a vignette */
+:root:is([data-theme="gaming"], [data-theme="terminal"], [data-theme="gameboy"]) body::after,
+:root[data-theme="horror"] body::after { content: ''; position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+:root:is([data-theme="gaming"], [data-theme="terminal"], [data-theme="gameboy"]) body::after { background: repeating-linear-gradient(transparent 0 2px, rgba(0, 0, 0, .12) 2px 3px); }
+:root[data-theme="horror"] body::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .65)); }
+:root[data-theme="horror"] .brand { color: #ff4d4d; text-shadow: 0 2px 0 #5c0000, 0 0 8px rgba(255, 0, 0, .35); }
+:root:is([data-theme="gaming"], [data-theme="synthwave"]) .brand { text-shadow: 0 0 6px var(--border), 0 0 2px var(--shadow); }
+:root[data-theme="terminal"] .brand { text-shadow: 0 0 6px #33ff66; }
